@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>絶体絶命のピンチからの失地回復 — 坂田涼太の物語</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', 'Yu Gothic', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.8s ease;
+  }
+
+  @keyframes float {
+    from { transform: translateY(0px) scale(1); }
+    to   { transform: translateY(-12px) scale(1.1); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.08); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    20%      { transform: rotate(-6deg); }
+    40%      { transform: rotate(6deg); }
+    60%      { transform: rotate(-4deg); }
+    80%      { transform: rotate(4deg); }
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px 4px var(--accent-shadow); }
+    50%       { box-shadow: 0 0 40px 12px var(--accent-shadow); }
+  }
+  @keyframes particleFloat {
+    from { transform: translateY(0px); opacity: 0.4; }
+    to   { transform: translateY(-14px); opacity: 0.8; }
+  }
+
+  #bg-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    transition: background 0.8s ease;
+  }
+
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: particleFloat ease-in-out infinite alternate;
+  }
+
+  #card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  #card.hidden {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  /* Progress bar */
+  #progress {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .prog-dot {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.4s ease;
+  }
+
+  /* Scene header */
+  #scene-label {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  #scene-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  #scene-title {
+    color: #fff;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  #scene-subtitle {
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  /* Characters */
+  #characters {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 32px;
+    margin-bottom: 20px;
+  }
+
+  .char-wrap { text-align: center; }
+
+  .char-emoji {
+    font-size: 64px;
+    display: block;
+    line-height: 1;
+  }
+
+  .char-label {
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  .anim-float  { animation: float 3s ease-in-out infinite alternate; }
+  .anim-float2 { animation: float 3s ease-in-out 1s infinite alternate; }
+  .anim-shake  { animation: shake 0.6s ease infinite; }
+  .anim-pulse  { animation: pulse 1s ease infinite; }
+
+  /* Boxes */
+  .box {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  #narration {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.85);
+    border: 1px solid transparent;
+  }
+
+  #dialog-box {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    animation: fadeIn 0.5s ease 0.3s both;
+  }
+
+  #dialog-speaker {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  #dialog-text {
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.8;
+    font-weight: 500;
+  }
+
+  #insight-box {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.8;
+    text-align: center;
+    white-space: pre-line;
+    animation: fadeIn 0.6s ease 0.4s both;
+  }
+
+  #letter-box {
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.9);
+    font-size: 13px;
+    line-height: 2;
+    white-space: pre-line;
+    font-style: italic;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    border-left: 3px solid transparent;
+  }
+
+  #letter-box.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #send-area {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  #send-btn {
+    color: #000;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 40px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 1px;
+    animation: glow 2s ease infinite;
+    font-family: inherit;
+  }
+
+  #sent-msg {
+    font-size: 18px;
+    font-weight: 700;
+    animation: fadeIn 0.4s ease;
+    display: none;
+  }
+
+  #lesson-box {
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-line;
+    animation: fadeIn 0.6s ease 0.5s both;
+    text-align: center;
+    border-width: 2px;
+    border-style: solid;
+  }
+
+  /* Nav */
+  #nav {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .nav-btn {
+    border: none;
+    border-radius: 30px;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-family: inherit;
+  }
+
+  #btn-prev {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+
+  #btn-prev:disabled {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.3);
+    cursor: default;
+  }
+
+  #btn-next {
+    color: #000;
+  }
+</style>
+</head>
+<body>
+
+<div id="bg-glow"></div>
+<div id="particles"></div>
+
+<div id="card">
+  <div id="progress"></div>
+
+  <div id="scene-label">
+    <div id="scene-num"></div>
+    <h1 id="scene-title"></h1>
+    <div id="scene-subtitle"></div>
+  </div>
+
+  <div id="characters">
+    <div class="char-wrap" id="char1-wrap">
+      <span class="char-emoji" id="char1-emoji"></span>
+      <div class="char-label" id="char1-label"></div>
+    </div>
+    <div class="char-wrap" id="char2-wrap" style="display:none">
+      <span class="char-emoji" id="char2-emoji"></span>
+      <div class="char-label" id="char2-label"></div>
+    </div>
+  </div>
+
+  <div id="narration" class="box"></div>
+
+  <div id="dialog-box" style="display:none">
+    <div id="dialog-speaker"></div>
+    <div id="dialog-text"></div>
+  </div>
+
+  <div id="insight-box" style="display:none"></div>
+
+  <div id="letter-box" style="display:none"></div>
+
+  <div id="send-area" style="display:none">
+    <button id="send-btn">📧 メールを送信する！</button>
+    <div id="sent-msg">✈️ 送信完了！ …運命は決まった</div>
+  </div>
+
+  <div id="lesson-box" style="display:none"></div>
+
+  <div id="nav">
+    <button class="nav-btn" id="btn-prev" onclick="go(-1)">← 前へ</button>
+    <button class="nav-btn" id="btn-next" onclick="go(1)">次へ →</button>
+  </div>
+</div>
+
+<script>
+const scenes = [
+  {
+    bg: "#1a0a2e", accent: "#ff4444",
+    title: "絶体絶命", subtitle: "ITコンサル　坂田涼太の物語",
+    character: "😰", characterLabel: "坂田さん",
+    opponent: "😡", opponentLabel: "社長",
+    narration: "坂田さんはクライアントの社長のPCデータを誤って消去してしまった。4年分の大切なデータが消えた…",
+    dialog: { speaker: "社長", text: "謝って済むなら警察はいらない！契約破棄、損害賠償だ！" },
+    mood: "crisis",
+  },
+  {
+    bg: "#0a1a2e", accent: "#4488ff",
+    title: "問題の本質", subtitle: "怒りの根源とは？",
+    character: "🤔", characterLabel: "坂田さん",
+    opponent: "🔥", opponentLabel: "社長の感情",
+    narration: "怒りの爆発は「出来事」と「感情」が混乱しているとき起こる。謝罪も金銭も怒りの感情を消せない。",
+    insight: "感情に焦点を当てよ。\n出来事ではなく、\n相手の心に響く言葉を探せ。",
+    mood: "thinking",
+  },
+  {
+    bg: "#0a2e1a", accent: "#44ff88",
+    title: "起死回生の手紙", subtitle: "魂を込めた一通のメール",
+    character: "✍️", characterLabel: "坂田さん",
+    narration: "坂田さんは自宅に帰り、「相手を大物、自分を小物」として、感情に響く言葉を紡いだ。",
+    letter: "初めて出会った時から、\n知性と教養と天才的な能力に\n驚きました。\n\n命を削って仕事に打ち込まれる\n男らしい姿に感動しました。\n\n誰からも信頼され、尊敬される\n器の大きいお方だと感心しました。\n\n今回その期待に応えられない私は\nなんてダメな人間かと思い知りました。\n\n社長さんに一歩でも近づけるよう、\n弟子入り、修行させて頂きたい。",
+    mood: "writing",
+  },
+  {
+    bg: "#1a1a0a", accent: "#ffcc44",
+    title: "送信の瞬間", subtitle: "「もうやるしかない！」",
+    character: "😤", characterLabel: "坂田さん",
+    narration: "怖い。でも引き下がっても解決はない。これは天から与えられた試練だ——",
+    dialog: { speaker: "坂田さんの心", text: "もうこれしかない！覚悟を決めて…送信！" },
+    sendMail: true,
+    mood: "courage",
+  },
+  {
+    bg: "#0a1a1a", accent: "#44ffee",
+    title: "30分後…", subtitle: "返信が来た",
+    character: "😲", characterLabel: "坂田さん",
+    opponent: "📧", opponentLabel: "返信メール",
+    narration: "送信から30分も経たないうちに、社長からの返信が届いた。",
+    dialog: { speaker: "社長", text: "話したいことがある。明朝10時に会社に来てほしい。" },
+    mood: "anticipation",
+  },
+  {
+    bg: "#1a2e0a", accent: "#88ff44",
+    title: "奇跡の朝", subtitle: "翌日 午前10時",
+    character: "😳", characterLabel: "坂田さん",
+    opponent: "😌", opponentLabel: "社長",
+    narration: "社長の顔に怒りはなかった。静かに、そして穏やかに語り始めた——",
+    dialog: { speaker: "社長", text: "裁判はしたくない。データ再編集を手伝ってほしい。来年の仕事も契約を継続しましょう。" },
+    mood: "miracle",
+  },
+  {
+    bg: "#0a0a2e", accent: "#ffaa44",
+    title: "ドンデン返し！", subtitle: "絶対不可能が可能になった瞬間",
+    character: "😭", characterLabel: "坂田さん（感激の涙）",
+    narration: "昨日まで信用ゼロ、会社破滅、お先真っ暗。それが——",
+    dialog: { speaker: "坂田さん", text: "えっ、本当ですか！？" },
+    lesson: "★ 怒る人は意欲的！\n「ごめんなさい」の連発は怒りを高める。\n相手を尊重し、感情に寄り添う言葉が\n心の扉を開く鍵となる。",
+    mood: "triumph",
+  },
+];
+
+const moodColors = {
+  crisis:      { glow: "#ff4444", particle: "#ff6666" },
+  thinking:    { glow: "#4488ff", particle: "#6699ff" },
+  writing:     { glow: "#44ff88", particle: "#66ffaa" },
+  courage:     { glow: "#ffcc44", particle: "#ffdd66" },
+  anticipation:{ glow: "#44ffee", particle: "#66ffff" },
+  miracle:     { glow: "#88ff44", particle: "#aaffaa" },
+  triumph:     { glow: "#ffaa44", particle: "#ffcc88" },
+};
+
+// Generate particles once
+const particleData = Array.from({ length: 18 }, () => ({
+  x: Math.random() * 100,
+  y: Math.random() * 100,
+  size: 4 + Math.random() * 4,
+  dur: 2 + Math.random() * 3,
+  delay: Math.random() * 2,
+  opacity: Math.random() * 0.6 + 0.2,
+}));
+
+let currentScene = 0;
+let mailSent = false;
+
+function renderParticles(color) {
+  const container = document.getElementById('particles');
+  container.innerHTML = '';
+  particleData.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    el.style.cssText = `
+      left:${p.x}%;top:${p.y}%;
+      width:${p.size}px;height:${p.size}px;
+      background:${color};opacity:${p.opacity};
+      animation-duration:${p.dur}s;animation-delay:${p.delay}s;
+    `;
+    container.appendChild(el);
+  });
+}
+
+function render() {
+  const s = scenes[currentScene];
+  const mood = moodColors[s.mood];
+
+  // Body background
+  document.body.style.background = s.bg;
+  document.getElementById('bg-glow').style.background =
+    `radial-gradient(ellipse at 50% 40%, ${mood.glow}22 0%, transparent 70%)`;
+
+  renderParticles(mood.particle);
+
+  // Progress bar
+  const prog = document.getElementById('progress');
+  prog.innerHTML = '';
+  scenes.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'prog-dot';
+    d.style.width = (i === currentScene ? 28 : 10) + 'px';
+    d.style.background = i <= currentScene ? '#fff' : 'rgba(255,255,255,0.2)';
+    prog.appendChild(d);
+  });
+
+  // Scene header
+  document.getElementById('scene-num').textContent = `SCENE ${currentScene + 1} / ${scenes.length}`;
+  document.getElementById('scene-num').style.color = s.accent;
+  document.getElementById('scene-title').textContent = s.title;
+  document.getElementById('scene-title').style.textShadow = `0 0 20px ${s.accent}`;
+  document.getElementById('scene-subtitle').textContent = s.subtitle;
+
+  // Characters
+  const char1 = document.getElementById('char1-emoji');
+  char1.textContent = s.character;
+  char1.className = 'char-emoji ' + (
+    s.mood === 'triumph' ? 'anim-pulse' :
+    s.mood === 'crisis'  ? 'anim-shake' : 'anim-float'
+  );
+  document.getElementById('char1-label').textContent = s.characterLabel;
+
+  const char2wrap = document.getElementById('char2-wrap');
+  if (s.opponent) {
+    char2wrap.style.display = 'block';
+    const char2 = document.getElementById('char2-emoji');
+    char2.textContent = s.opponent;
+    char2.className = 'char-emoji ' + (s.mood === 'crisis' ? 'anim-shake' : 'anim-float2');
+    document.getElementById('char2-label').textContent = s.opponentLabel;
+  } else {
+    char2wrap.style.display = 'none';
+  }
+
+  // Narration
+  const narr = document.getElementById('narration');
+  narr.textContent = s.narration;
+  narr.style.border = `1px solid ${s.accent}44`;
+
+  // Dialog
+  const dialogBox = document.getElementById('dialog-box');
+  if (s.dialog) {
+    dialogBox.style.display = 'block';
+    dialogBox.style.background = `${s.accent}18`;
+    dialogBox.style.border = `1.5px solid ${s.accent}66`;
+    dialogBox.style.animation = 'none';
+    void dialogBox.offsetWidth;
+    dialogBox.style.animation = 'fadeIn 0.5s ease 0.3s both';
+    document.getElementById('dialog-speaker').textContent = '▶ ' + s.dialog.speaker;
+    document.getElementById('dialog-speaker').style.color = s.accent;
+    document.getElementById('dialog-text').textContent = '「' + s.dialog.text + '」';
+  } else {
+    dialogBox.style.display = 'none';
+  }
+
+  // Insight
+  const insightBox = document.getElementById('insight-box');
+  if (s.insight) {
+    insightBox.style.display = 'block';
+    insightBox.style.background = `linear-gradient(135deg, ${s.accent}22, transparent)`;
+    insightBox.style.border = `1px solid ${s.accent}55`;
+    insightBox.style.color = s.accent;
+    insightBox.textContent = '💡 ' + s.insight;
+  } else {
+    insightBox.style.display = 'none';
+  }
+
+  // Letter
+  const letterBox = document.getElementById('letter-box');
+  if (s.letter) {
+    letterBox.style.display = 'block';
+    letterBox.style.borderLeftColor = s.accent;
+    letterBox.textContent = '📜 ' + s.letter;
+    letterBox.classList.remove('visible');
+    setTimeout(() => letterBox.classList.add('visible'), 600);
+  } else {
+    letterBox.style.display = 'none';
+    letterBox.classList.remove('visible');
+  }
+
+  // Send mail
+  const sendArea = document.getElementById('send-area');
+  if (s.sendMail) {
+    sendArea.style.display = 'block';
+    mailSent = false;
+    const btn = document.getElementById('send-btn');
+    const sentMsg = document.getElementById('sent-msg');
+    btn.style.display = 'inline-block';
+    btn.style.background = `linear-gradient(135deg, ${s.accent}, ${s.accent}88)`;
+    btn.style.setProperty('--accent-shadow', s.accent);
+    sentMsg.style.display = 'none';
+    sentMsg.style.color = s.accent;
+  } else {
+    sendArea.style.display = 'none';
+  }
+
+  // Lesson
+  const lessonBox = document.getElementById('lesson-box');
+  if (s.lesson) {
+    lessonBox.style.display = 'block';
+    lessonBox.style.background = `linear-gradient(135deg, ${s.accent}33, ${s.accent}11)`;
+    lessonBox.style.borderColor = s.accent;
+    lessonBox.textContent = s.lesson;
+    lessonBox.style.animation = 'none';
+    void lessonBox.offsetWidth;
+    lessonBox.style.animation = 'fadeIn 0.6s ease 0.5s both';
+  } else {
+    lessonBox.style.display = 'none';
+  }
+
+  // Nav buttons
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.disabled = currentScene === 0;
+
+  if (currentScene < scenes.length - 1) {
+    nextBtn.textContent = '次へ →';
+    nextBtn.onclick = () => go(1);
+  } else {
+    nextBtn.textContent = '🔄 最初から';
+    nextBtn.onclick = () => { currentScene = -1; go(1); };
+  }
+  nextBtn.style.background = `linear-gradient(135deg, ${s.accent}, ${s.accent}88)`;
+}
+
+function go(dir) {
+  const next = currentScene + dir;
+  if (next < 0 || next >= scenes.length) return;
+  const card = document.getElementById('card');
+  card.classList.add('hidden');
+  setTimeout(() => {
+    currentScene = next;
+    render();
+    card.classList.remove('hidden');
+  }, 350);
+}
+
+document.getElementById('send-btn').addEventListener('click', () => {
+  document.getElementById('send-btn').style.display = 'none';
+  document.getElementById('sent-msg').style.display = 'block';
+});
+
+render();
+</script>
+</body>
+</html>
